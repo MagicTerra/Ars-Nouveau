@@ -33,13 +33,11 @@ public class StyledProjectileModel extends GeoModel<EntityProjectileSpell> {
     public ModelProperty getModelProp(EntityProjectileSpell projectileSpell) {
         ProjectileTimeline timeline = projectileSpell.resolver().spell.particleTimeline().get(ParticleTimelineRegistry.PROJECTILE_TIMELINE.get());
         ModelProperty modelProperty = timeline.trailEffect.motion().propertyMap.get(ParticlePropertyRegistry.MODEL_PROPERTY.get());
-        return modelProperty;
+        // Spells whose style was never saved carry no model property, and minimaps query the texture without going through the renderer's null check.
+        return modelProperty == null ? new ModelProperty() : modelProperty;
     }
 
     public ResourceLocation getModelRes(EntityProjectileSpell projectileSpell) {
-        ProjectileTimeline timeline = projectileSpell.resolver().spell.particleTimeline().get(ParticleTimelineRegistry.PROJECTILE_TIMELINE.get());
-        ModelProperty modelProperty = timeline.trailEffect.motion().propertyMap.get(ParticlePropertyRegistry.MODEL_PROPERTY.get());
-        ResourceLocation resourceLocation = modelProperty.selectedResource.resourceLocation();
-        return resourceLocation;
+        return getModelProp(projectileSpell).selectedResource.resourceLocation();
     }
 }
