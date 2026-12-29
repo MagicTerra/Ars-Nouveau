@@ -32,7 +32,8 @@ public class EffectGrow extends AbstractEffect {
         for (BlockPos blockpos : SpellUtil.calcAOEBlocks(shooter, rayTraceResult.getBlockPos(), rayTraceResult, spellStats)) {
             ItemStack stack = new ItemStack(Items.BONE_MEAL, 64);
             if (BlockUtil.destroyRespectsClaim(shooter, world, blockpos) && world instanceof ServerLevel serverLevel) {
-                if (BoneMealItem.applyBonemeal(stack, world, blockpos, ANFakePlayer.getPlayer(serverLevel))) {
+                // Claim mods judge a bonemeal by its player, so an anonymous fake player is refused even on the caster's own land.
+                if (BoneMealItem.applyBonemeal(stack, world, blockpos, ANFakePlayer.getOrFakePlayer(serverLevel, shooter))) {
                     if (!world.isClientSide) {
                         world.levelEvent(1505, blockpos, 0); //particles
                     }
